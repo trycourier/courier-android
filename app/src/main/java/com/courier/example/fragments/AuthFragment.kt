@@ -149,7 +149,8 @@ class AuthFragment : Fragment(R.layout.fragment_auth) {
 
         val jwt = ExampleServer().fetchJWT(
             tokenUrl = tokenUrl,
-            userId = userId
+            userId = userId,
+            restUrl = options[4].second
         )
 
         Courier.shared.signIn(

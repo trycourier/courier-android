@@ -28,9 +28,13 @@ internal class ExampleServer {
         const val DEFAULT_TOKEN_URL = "http://10.0.2.2:8080/token"
     }
 
-    internal suspend fun fetchJWT(tokenUrl: String, userId: String): String {
+    /**
+     * [restUrl] is the REST URL the app signs in with. The token server refuses it when it mints
+     * for a different environment, such as US tokens for an EU sign in.
+     */
+    internal suspend fun fetchJWT(tokenUrl: String, userId: String, restUrl: String): String {
 
-        val json = JSONObject(mapOf("user_id" to userId)).toString()
+        val json = JSONObject(mapOf("user_id" to userId, "rest_url" to restUrl)).toString()
 
         val request = Request.Builder()
             .url(tokenUrl)

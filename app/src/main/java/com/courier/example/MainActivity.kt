@@ -46,7 +46,8 @@ class MainActivity : CourierActivity() {
 
                 val jwt = ExampleServer().fetchJWT(
                     tokenUrl = prefs.tokenUrl ?: ExampleServer.DEFAULT_TOKEN_URL,
-                    userId = userId
+                    userId = userId,
+                    restUrl = apiUrls.rest
                 )
 
                 val tenantId = Courier.shared.tenantId
