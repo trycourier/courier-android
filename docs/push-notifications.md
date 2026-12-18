@@ -140,6 +140,11 @@ Courier ties every token to a signed-in user, so no push reaches the device unti
 > Use whatever your app already calls this user, such as a database id or your auth provider's `sub`. Nothing has to exist in Courier first, since signing in registers the user and their device tokens. With no auth yet, any stable string works, as long as you reuse it on every launch and send to that same id.
 
 ```kotlin
+import androidx.lifecycle.lifecycleScope
+import com.courier.android.Courier
+import com.courier.android.modules.signIn
+import kotlinx.coroutines.launch
+
 // From an Activity or Fragment, where lifecycleScope is available
 lifecycleScope.launch {
     Courier.shared.signIn(userId = "user_123", accessToken = jwt)
@@ -157,6 +162,9 @@ Android 13 and later (API 33) needs a runtime permission. Declare it in `Android
 ```
 
 ```kotlin
+import com.courier.android.Courier
+import com.courier.android.modules.requestNotificationPermission
+
 Courier.shared.requestNotificationPermission(activity)
 ```
 

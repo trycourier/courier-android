@@ -101,5 +101,5 @@ listener.remove()
 // Or from a message:
 // markAsRead() / markAsUnread() / markAsOpened() / markAsClicked() / markAsArchived()
 // Or from one of its actions:
-// message.actions?.firstOrNull()?.markAsClicked()
+// message.actions?.firstOrNull()?.markAsClicked(message.messageId)
 ```
