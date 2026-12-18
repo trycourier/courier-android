@@ -26,7 +26,6 @@ import com.courier.android.modules.signOut
 import com.courier.android.modules.userId
 import com.courier.example.AuthPreferences
 import com.courier.example.CourierEnvironment
-import com.courier.example.Env
 import com.courier.example.ExampleServer
 import com.courier.example.KeyValueListItem
 import com.courier.example.R
@@ -75,7 +74,7 @@ class AuthFragment : Fragment(R.layout.fragment_auth) {
             "Environment" to selectedEnvironment.label,
             "User ID" to (authPreferences.userId ?: ""),
             "Tenant ID (Optional)" to (authPreferences.tenantId ?: ""),
-            "API Key" to (authPreferences.apiKey ?: Env.COURIER_AUTH_KEY),
+            "Token URL" to (authPreferences.tokenUrl ?: ExampleServer.DEFAULT_TOKEN_URL),
             "REST URL" to (authPreferences.restUrl ?: fallbackUrls.rest),
             "GraphQL URL" to (authPreferences.graphqlUrl ?: fallbackUrls.graphql),
             "Inbox GraphQL URL" to (authPreferences.inboxGraphqlUrl ?: fallbackUrls.inboxGraphql),
@@ -141,17 +140,16 @@ class AuthFragment : Fragment(R.layout.fragment_auth) {
     private suspend fun performSignIn() {
         val userId = options[1].second
         val tenantId = options[2].second.ifEmpty { null }
-        val apiKey = options[3].second
+        val tokenUrl = options[3].second
 
         if (userId.isEmpty()) {
             Courier.shared.signOut()
             return
         }
 
-        val jwt = ExampleServer().generateJWT(
-            authKey = apiKey,
-            userId = userId,
-            baseUrl = options[4].second
+        val jwt = ExampleServer().fetchJWT(
+            tokenUrl = tokenUrl,
+            userId = userId
         )
 
         Courier.shared.signIn(
@@ -277,7 +275,7 @@ class AuthFragment : Fragment(R.layout.fragment_auth) {
                 updateSaveEnabled()
             }
             2 -> authPreferences.tenantId = value
-            3 -> authPreferences.apiKey = value
+            3 -> authPreferences.tokenUrl = value
             4 -> authPreferences.restUrl = value
             5 -> authPreferences.graphqlUrl = value
             6 -> authPreferences.inboxGraphqlUrl = value

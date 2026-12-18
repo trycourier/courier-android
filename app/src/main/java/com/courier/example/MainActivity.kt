@@ -42,13 +42,11 @@ class MainActivity : CourierActivity() {
         try {
             Courier.shared.userId?.let { userId ->
                 val prefs = AuthPreferences(this@MainActivity)
-                val apiKey = prefs.apiKey ?: Env.COURIER_AUTH_KEY
                 val apiUrls = prefs.getApiUrls()
 
-                val jwt = ExampleServer().generateJWT(
-                    authKey = apiKey,
-                    userId = userId,
-                    baseUrl = apiUrls.rest
+                val jwt = ExampleServer().fetchJWT(
+                    tokenUrl = prefs.tokenUrl ?: ExampleServer.DEFAULT_TOKEN_URL,
+                    userId = userId
                 )
 
                 val tenantId = Courier.shared.tenantId

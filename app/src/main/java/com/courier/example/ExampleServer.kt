@@ -2,6 +2,7 @@ package com.courier.example
 
 import com.google.gson.Gson
 import okhttp3.*
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
@@ -9,28 +10,39 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
+/**
+ * Gets a Courier JWT for the example's sign in.
+ *
+ * The app never holds a Courier API key. It asks a backend for a token, the way a production app
+ * would. For local development, run `scripts/dev_token_server.py` with your key in its environment;
+ * the default token URL points at it. In your own app, point this at your backend, which should
+ * authenticate the request and only mint a token for the user who is signed in.
+ */
 internal class ExampleServer {
 
-    data class Response(val token: String)
+    data class Response(val token: String?)
 
-    internal suspend fun generateJWT(authKey: String, userId: String, baseUrl: String): String {
+    companion object {
+        // 10.0.2.2 is the emulator's alias for the computer running it. A physical device needs
+        // the computer's address instead.
+        const val DEFAULT_TOKEN_URL = "http://10.0.2.2:8080/token"
+    }
 
-        val json = JSONObject(
-            mapOf(
-                "scope" to "user_id:$userId write:user-tokens inbox:read:messages inbox:write:events read:preferences write:preferences read:brands",
-                "expires_in" to "2 days"
-            )
-        ).toString()
+    internal suspend fun fetchJWT(tokenUrl: String, userId: String): String {
+
+        val json = JSONObject(mapOf("user_id" to userId)).toString()
 
         val request = Request.Builder()
-            .url("${baseUrl}/auth/issue-token")
-            .addHeader("Authorization", "Bearer $authKey")
-            .addHeader("Content-Type", "application/json")
-            .post(json.toRequestBody())
+            .url(tokenUrl)
+            .post(json.toRequestBody("application/json".toMediaType()))
             .build()
 
-        val res = OkHttpClient().newCall(request).dispatch<Response>()
-        return res.token
+        val res = try {
+            OkHttpClient().newCall(request).dispatch<Response>()
+        } catch (e: IOException) {
+            throw IOException("Couldn't reach the token server at $tokenUrl. Is scripts/dev_token_server.py running? ${e.message}", e)
+        }
+        return res.token ?: throw IOException("The token server at $tokenUrl returned no token")
 
     }
 
@@ -44,20 +56,15 @@ internal class ExampleServer {
 
             override fun onResponse(call: Call, response: okhttp3.Response) {
 
-                val gson = Gson()
-
                 val body = response.body?.string()
 
+                if (!response.isSuccessful) {
+                    continuation.resumeWithException(IOException("The token server returned ${response.code}: $body"))
+                    return
+                }
+
                 try {
-
-                    if (T::class == Any::class) {
-                        continuation.resume(T::class.java.newInstance())
-                        return
-                    }
-
-                    val res = gson.fromJson(body, T::class.java)
-                    continuation.resume(res)
-
+                    continuation.resume(Gson().fromJson(body, T::class.java))
                 } catch (e: Exception) {
                     continuation.resumeWithException(e)
                 }
