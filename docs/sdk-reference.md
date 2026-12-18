@@ -191,12 +191,15 @@ client.error("...")
 ### Token management
 
 ```kotlin
+// Store the token with what the SDK can detect about this device.
+// `context` is your Activity or Application.
 client.tokens.putUserToken(
     token = "...",
-    provider = "firebase-fcm"
+    provider = "firebase-fcm",
+    device = CourierDevice.current(context)
 )
 
-// Customize device metadata stored alongside the token
+// Or set the device metadata stored alongside the token yourself
 val device = CourierDevice(
     appId        = "APP_ID",
     adId         = "AD_ID",
@@ -205,9 +208,6 @@ val device = CourierDevice(
     manufacturer = "Google",
     model        = "Pixel 8"
 )
-
-// Or use what the SDK can detect about the current device
-// CourierDevice.current(context)
 
 client.tokens.putUserToken(
     token = "...",
@@ -291,7 +291,7 @@ val brand = client.brands.getBrand(brandId = "...")
 Pass any tracking URL found inside a push notification payload or inbox message:
 
 ```kotlin
-// Available events: CLICKED, DELIVERED, OPENED, READ, UNREAD
+// Available events: CLICKED, DELIVERED
 client.tracking.postTrackingUrl(
     url = "courier_tracking_url",
     event = CourierTrackingEvent.DELIVERED

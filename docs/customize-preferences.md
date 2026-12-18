@@ -27,7 +27,9 @@ Full theme reference for each SDK: [iOS](https://www.courier.com/docs/sdk-librar
 The preferences component doesn't take render slots yet. To render preferences in your own UI, read and write topics through the preferences client. The same methods exist on every platform. The mobile SDKs use `Courier.shared.client.preferences`:
 
 ```kotlin
-// `client` is available after signIn: Courier.shared.client
+// The client is null until signIn
+val client = Courier.shared.client ?: return
+
 val prefs = client.preferences.getUserPreferences(paginationCursor = null)
 
 client.preferences.putUserPreferenceTopic(
