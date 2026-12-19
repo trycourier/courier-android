@@ -132,7 +132,10 @@ class MainActivity : CourierActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        inboxListener.remove()
+        // Not set yet if the activity is destroyed while sign-in is still running.
+        if (::inboxListener.isInitialized) {
+            inboxListener.remove()
+        }
     }
 
     override fun onPushNotificationClicked(pushNotification: Map<String, String>) {
