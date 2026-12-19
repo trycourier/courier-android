@@ -4,16 +4,21 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+# The example app has its own template, with no API key in it
 APP_FILE=app/src/main/java/com/courier/example/Env.kt
-TEST_FILE=android/src/androidTest/java/com/courier/android/Env.kt
-SAMPLE=EnvSample.kt
+APP_SAMPLE=app/EnvSample.kt
+
+# The instrumented tests import com.courier.app.Env, the same file CI writes
+TEST_FILE=android/src/androidTest/java/com/courier/app/Env.kt
+TEST_SAMPLE=EnvSample.kt
 
 if [[ ! -e $APP_FILE ]]; then
-  sed 's/PACKAGE_NAME/com.courier.example/g' "$SAMPLE" > "$APP_FILE"
+  cp "$APP_SAMPLE" "$APP_FILE"
 fi
 
 if [[ ! -e $TEST_FILE ]]; then
-  sed 's/PACKAGE_NAME/com.courier.android/g' "$SAMPLE" > "$TEST_FILE"
+  mkdir -p "$(dirname "$TEST_FILE")"
+  sed 's/PACKAGE_NAME/com.courier.app/g' "$TEST_SAMPLE" > "$TEST_FILE"
 fi
 
 echo "🙌 Env files created"

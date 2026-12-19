@@ -1,8 +1,9 @@
 package PACKAGE_NAME
 
 /**
- * Local credentials for the example app and instrumented tests.
- * Copy to [env_setup.sh] destinations or run `./env_setup.sh`.
+ * Local credentials for the instrumented tests. `./env_setup.sh` copies this to
+ * android/src/androidTest/java/com/courier/app/Env.kt (package com.courier.app).
+ * The example app has its own template, app/EnvSample.kt, with no API key.
  * Mirrors courier-ios `EnvSample.swift`.
  */
 class Env {

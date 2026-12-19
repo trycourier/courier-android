@@ -8,7 +8,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Env generation is duplicated in both jobs — keep in sync (com.courier.app for androidTest).
+# Env generation is duplicated in both jobs — keep in sync (com.courier.app for androidTest,
+# matching env_setup.sh). The example app's Env.kt has no API key.
 
 jobs:
   jvm-unit-tests:
@@ -37,8 +38,19 @@ jobs:
           def q(k):
               return os.environ.get(k, "").replace("\\", "\\\\").replace('"', '\\"')
 
+          # The example app's Env.kt carries no API key (see app/EnvSample.kt)
+          app_path = "app/src/main/java/com/courier/example/Env.kt"
+          os.makedirs(os.path.dirname(app_path), exist_ok=True)
+          open(app_path, "w").write(f'''package com.courier.example
+
+          class Env {{
+              companion object {{
+                  const val COURIER_BRAND_ID = "{q('COURIER_BRAND_ID')}"
+              }}
+          }}
+          ''')
+
           for pkg, path in [
-              ("com.courier.example", "app/src/main/java/com/courier/example/Env.kt"),
               ("com.courier.app", "android/src/androidTest/java/com/courier/app/Env.kt"),
           ]:
               src = f'''package {pkg}
@@ -79,6 +91,49 @@ jobs:
             android/build/test-results/testDebugUnitTest/
           if-no-files-found: warn
 
+  # Nothing else builds the example app, so a library change that breaks it would pass.
+  # Build-only: placeholder Env.kt and google-services.json, no secrets, no signing.
+  example-app-build:
+    name: Example app build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Write placeholder example config
+        run: |
+          cp app/EnvSample.kt app/src/main/java/com/courier/example/Env.kt
+          cat > app/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "placeholder",
+              "storage_bucket": "placeholder.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "android_client_info": { "package_name": "com.courier.example_app" }
+                },
+                "oauth_client": [],
+                "api_key": [{ "current_key": "placeholder" }],
+                "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+
+      - name: Build example app
+        run: ./gradlew :app:assembleDebug --console=plain --no-daemon --stacktrace
+
   instrumentation-tests:
     name: Instrumentation tests (src/androidTest)
     runs-on: ubuntu-latest
@@ -106,8 +161,19 @@ jobs:
           def q(k):
               return os.environ.get(k, "").replace("\\", "\\\\").replace('"', '\\"')
 
+          # The example app's Env.kt carries no API key (see app/EnvSample.kt)
+          app_path = "app/src/main/java/com/courier/example/Env.kt"
+          os.makedirs(os.path.dirname(app_path), exist_ok=True)
+          open(app_path, "w").write(f'''package com.courier.example
+
+          class Env {{
+              companion object {{
+                  const val COURIER_BRAND_ID = "{q('COURIER_BRAND_ID')}"
+              }}
+          }}
+          ''')
+
           for pkg, path in [
-              ("com.courier.example", "app/src/main/java/com/courier/example/Env.kt"),
               ("com.courier.app", "android/src/androidTest/java/com/courier/app/Env.kt"),
           ]:
               src = f'''package {pkg}

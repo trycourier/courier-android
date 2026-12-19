@@ -58,8 +58,9 @@ android {
 
 dependencies {
 
-    implementation 'androidx.test.ext:junit-ktx:1.2.1'
     testImplementation 'junit:junit:4.13.2'
+    // Test-only. As `implementation` it shipped androidx.test and JUnit into every consumer app.
+    androidTestImplementation 'androidx.test.ext:junit-ktx:1.2.1'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test:runner:1.5.2'
 
