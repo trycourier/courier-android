@@ -22,6 +22,9 @@ internal class ExampleServer {
 
     data class Response(val token: String?)
 
+    /** The token server answered, but not with a 2xx. */
+    class TokenServerException(message: String) : IOException(message)
+
     companion object {
         // 10.0.2.2 is the emulator's alias for the computer running it. A physical device needs
         // the computer's address instead.
@@ -43,6 +46,8 @@ internal class ExampleServer {
 
         val res = try {
             OkHttpClient().newCall(request).dispatch<Response>()
+        } catch (e: TokenServerException) {
+            throw e
         } catch (e: IOException) {
             throw IOException("Couldn't reach the token server at $tokenUrl. Is scripts/dev_token_server.py running? ${e.message}", e)
         }
@@ -63,7 +68,7 @@ internal class ExampleServer {
                 val body = response.body?.string()
 
                 if (!response.isSuccessful) {
-                    continuation.resumeWithException(IOException("The token server returned ${response.code}: $body"))
+                    continuation.resumeWithException(TokenServerException("The token server at ${call.request().url} returned ${response.code}: $body"))
                     return
                 }
 

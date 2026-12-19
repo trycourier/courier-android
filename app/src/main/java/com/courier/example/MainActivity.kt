@@ -1,13 +1,12 @@
 package com.courier.example
 
 import android.os.Bundle
-import android.widget.Toast
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.courier.android.Courier
 import com.courier.android.activity.CourierActivity
-import com.courier.android.models.CourierException
 import com.courier.android.models.CourierInboxListener
 import com.courier.android.models.CourierTrackingEvent
 import com.courier.android.modules.addInboxListener
@@ -19,6 +18,8 @@ import com.courier.example.fragments.AuthFragment
 import com.courier.example.fragments.InboxFragment
 import com.courier.example.fragments.PreferencesFragment
 import com.courier.example.fragments.PushFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 
@@ -59,8 +60,19 @@ class MainActivity : CourierActivity() {
                     apiUrls = apiUrls
                 )
             }
-        } catch (e: CourierException) {
-            Toast.makeText(this@MainActivity, e.toString(), Toast.LENGTH_LONG).show()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The token server can be down, reply with an error or have a bad URL saved. Show the
+            // error and keep the app open so the Token URL can be fixed on the Auth tab.
+            Log.e("MainActivity", "Sign in on launch failed", e)
+            if (!isFinishing && !isDestroyed) {
+                MaterialAlertDialogBuilder(this@MainActivity)
+                    .setTitle("Couldn't sign in")
+                    .setMessage(e.toString())
+                    .setPositiveButton("OK", null)
+                    .show()
+            }
         }
     }
 
